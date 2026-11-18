@@ -50,4 +50,3 @@ export async function validateAccessToken(token: string): Promise<boolean> {
     return false;
   }
 }
-

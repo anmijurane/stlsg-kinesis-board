@@ -5,7 +5,7 @@ import { getBaseUrl } from "@/app/utils/getBaseUrl";
 
 export interface TokenEndpointResponse {
   access_token: string;
-  token_type: 'Bearer';
+  token_type: "Bearer";
   expires_in: number;
   refresh_token: string;
   scope: string;
@@ -13,7 +13,6 @@ export interface TokenEndpointResponse {
 }
 
 const GET = async (request: NextRequest) => {
-
   const baseUrl = getBaseUrl(request);
 
   console.log(`[ROUTE GET] auth/callback :: ${request.url}`);
@@ -24,33 +23,32 @@ const GET = async (request: NextRequest) => {
   const error = searchParams.get("error");
 
   if (error || !state || !code) {
-    // TODO: Refactor common error and controlate on OAuth Server
-    console.log('ENTRO AL ERROR', { error });
-    const errorUrl = new URL('/not-found', request.url);
-    errorUrl.searchParams.set('error', 'not-state-or-code');
+    // TODO: Refactor common error and control on OAuth Server
+    console.log("ENTRO AL ERROR", { error });
+    const errorUrl = new URL("/not-found", request.url);
+    errorUrl.searchParams.set("error", "not-state-or-code");
     return NextResponse.redirect(errorUrl.toString());
   }
 
-  // 1. Learn cookies previosly saved
-  const stateSaved = request.cookies.get('oauth_state')?.value;
-  const codeVerifier = request.cookies.get('oauth_code_verifier')?.value;
+  // 1. Read cookies previously saved
+  const stateSaved = request.cookies.get("oauth_state")?.value;
+  const codeVerifier = request.cookies.get("oauth_code_verifier")?.value;
 
   console.log({ stateSaved, codeVerifier });
 
-  // 2. Get Cookie Validate state and code_verifier
+  // 2. Validate state and code_verifier
   if (!stateSaved || !codeVerifier || stateSaved !== state) {
-    // TODO: Refactor common error and controlate on OAuth Server
-    const errorUrl = new URL('/auth/login', baseUrl);
-    errorUrl.searchParams.set('error', 'code-or-state-not-found');
+    // TODO: Refactor common error and control on OAuth Server
+    const errorUrl = new URL("/auth/login", baseUrl);
+    errorUrl.searchParams.set("error", "code-or-state-not-found");
     return NextResponse.redirect(errorUrl);
   }
 
   // 3. Code -> token ([POST] Server to Server)
   try {
-
-    const tokenPayload2 = new URLSearchParams({
+    const tokenPayload = new URLSearchParams({
       tenant_id: TENANT_ID,
-      grant_type: 'authorization_code',
+      grant_type: "authorization_code",
       code,
       redirect_uri: REDIRECT_URI,
       code_verifier: codeVerifier,
@@ -58,32 +56,32 @@ const GET = async (request: NextRequest) => {
       client_secret: CLIENT_SECRET,
     });
 
-    const traceId = crypto.randomBytes(16).toString('hex');
+    const traceId = crypto.randomBytes(16).toString("hex");
 
     const tokenResponse = await fetch(`${OAUTH_SERVER}/oauth/token`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: 'application/json',
-        'x-trace': traceId,
+        "Content-Type": "application/x-www-form-urlencoded",
+        Accept: "application/json",
+        "x-trace": traceId,
       },
-      body: tokenPayload2.toString(),
+      body: tokenPayload.toString(),
     });
 
-    console.log('callback-route', tokenResponse.status, { traceId });
+    console.log("callback-route", tokenResponse.status, { traceId });
 
     if (!tokenResponse.ok) {
-      // TODO: Refactor common error and controlate on OAuth Server
-      const errorUrl = new URL('/auth/login', baseUrl);
-      errorUrl.searchParams.set('error', 'auth_failed');
+      // TODO: Refactor common error and control on OAuth Server
+      const errorUrl = new URL("/auth/login", baseUrl);
+      errorUrl.searchParams.set("error", "auth_failed");
       return NextResponse.redirect(errorUrl);
     }
 
     const tokenData: TokenEndpointResponse = await tokenResponse.json();
 
-    const response = NextResponse.redirect(new URL('/resumen', baseUrl));
+    const response = NextResponse.redirect(new URL("/resumen", baseUrl));
 
-    response.cookies.set('t', tokenData.access_token, {
+    response.cookies.set("t", tokenData.access_token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -92,7 +90,7 @@ const GET = async (request: NextRequest) => {
     });
 
     if (tokenData.refresh_token) {
-      response.cookies.set('refresh_token', tokenData.refresh_token, {
+      response.cookies.set("refresh_token", tokenData.refresh_token, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
@@ -101,18 +99,16 @@ const GET = async (request: NextRequest) => {
       });
     }
 
-    response.cookies.delete('oauth_state');
-    response.cookies.delete('oauth_code_verifier');
+    response.cookies.delete("oauth_state");
+    response.cookies.delete("oauth_code_verifier");
 
-    console.log('callback-route', response.cookies.getAll())
+    console.log("callback-route", response.cookies.getAll());
 
     return response;
-
   } catch (error) {
     console.error(error);
     return NextResponse.redirect(new URL("/auth/login?error=internal_server_error", baseUrl));
   }
-
-}
+};
 
 export { GET };

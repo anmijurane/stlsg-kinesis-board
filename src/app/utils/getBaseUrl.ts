@@ -10,4 +10,4 @@ export const getBaseUrl = (request: NextRequest): string => {
 
   // Fallback si no hay proxy headers
   return request.nextUrl.origin;
-}
+};
