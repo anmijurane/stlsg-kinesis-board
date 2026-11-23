@@ -1,3 +1,4 @@
+import { getUserName } from "@/lib/user-profile";
 import {
   getGlobalMetrics,
   getAvailableClubs,
@@ -9,6 +10,7 @@ import type { SessionsPaginatedResult } from "@/lib/database/types";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  const userName = await getUserName();
   const hasDbUrl = Boolean(process.env.DATABASE_URL?.trim());
 
   let metrics = null;
@@ -43,6 +45,7 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-white">
       <DashboardView
+        userName={userName}
         initialMetrics={metrics}
         initialClubs={clubs}
         initialSessionsResult={sessionsResult}
