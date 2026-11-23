@@ -7,7 +7,7 @@ import { ResponsiveHeatMap } from "@nivo/heatmap";
 import { ResponsiveFunnel } from "@nivo/funnel";
 import type { ChartKind, Datum } from "@/lib/analytics/registry";
 
-const colors = ["#367ef6", "#0a78ba", "#22c0f8", "#7251ad", "#a33f63", "#63758d"];
+const colors = ["#367ef6", "#0a78ba", "#22c0f8", "#185dc7", "#7b9cb8", "#63758d"];
 
 const theme = {
   fontFamily: "system-ui, sans-serif",
@@ -200,8 +200,11 @@ export default function NivoChart({ rows, kind, onSelect, unit }: NivoChartProps
       keys={keys}
       indexBy="id"
       layout="horizontal"
-      padding={0.3}
-      borderRadius={2}
+      padding={0.5}
+      borderRadius={12}
+      enableGridY={false}
+      gridXValues={4}
+      enableGridX
       enableLabel={false}
       valueFormat={(v) => fmt(Number(v))}
       axisLeft={{

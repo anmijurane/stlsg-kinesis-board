@@ -343,7 +343,7 @@ function ChartCard({ chart, metadata, detail, query, onApply }: ChartCardProps) 
   return (
     <section
       ref={anchor}
-      className={`analytics-card ${detail ? "analytics-detail" : ""}`}
+      className={`analytics-card ${detail ? "analytics-detail" : chart.kind === "line" || chart.kind === "heatmap" ? "xl:col-span-2" : ""}`}
       id={chart.id}
       aria-labelledby={`${chart.id}-heading`}
       aria-busy={pending}
@@ -646,28 +646,31 @@ export function AnalyticsBoard({ metadata, chartId, error }: AnalyticsBoardProps
 
   return (
     <>
-      {selected && (
-        <Link className="text-button" href={`/resumen?${query}#${selected.id}`}>
-          ← Volver a Resumen
-        </Link>
-      )}
-
-      <div className="page-heading-row">
-        <div>
-          <p className="eyebrow">Análisis de actividad</p>
-          <h1>{selected ? selected.title : "Resumen de actividad"}</h1>
-          <p>
-            {selected
-              ? "Explora los datos con filtros propios y detalle de resultados."
-              : "Todas las gráficas, cada una con su periodo y sus propios filtros."}
-          </p>
+      <header className="section-hero">
+        <div className="section-hero-main">
+          <div className="section-hero-copy">
+            <p className="section-hero-eyebrow">
+              <span className="section-hero-dot" aria-hidden="true" />
+              Análisis de actividad
+            </p>
+            <h1>{selected ? selected.title : "Resumen de actividad"}</h1>
+            <p className="section-hero-lead">
+              {selected
+                ? "Explora los datos con filtros propios y detalle de resultados."
+                : "Todas las gráficas, cada una con su periodo y sus propios filtros."}
+            </p>
+          </div>
+          {selected && (
+            <Link className="secondary-button" href={`/resumen?${query}#${selected.id}`}>
+              ← Volver a Resumen
+            </Link>
+          )}
         </div>
-      </div>
-
-      <p className="analytics-intro">
-        Las cifras representan actividad registrada. Las consultas no confirman entrenamiento o
-        finalización y las sesiones no equivalen a personas únicas.
-      </p>
+        <p className="section-hero-note">
+          Las cifras representan actividad registrada. Las consultas no confirman entrenamiento o
+          finalización y las sesiones no equivalen a personas únicas.
+        </p>
+      </header>
 
       {!selected && metadata.overview && (
         <section className="metrics-summary" aria-label="Totales históricos">

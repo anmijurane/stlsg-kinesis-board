@@ -15,10 +15,11 @@ interface DashboardViewProps {
   initialClubs: ClubOption[];
   initialSessionsResult: SessionsPaginatedResult;
   isConnected: boolean;
+  userName: string;
 }
 const DEFAULT_FILTERS: SessionFilterOptions = { page: 1, pageSize: 20 };
 
-export function DashboardView({ initialMetrics, initialClubs, initialSessionsResult, isConnected }: DashboardViewProps) {
+export function DashboardView({ initialMetrics, initialClubs, initialSessionsResult, isConnected, userName }: DashboardViewProps) {
   const activeTab: "metrics" | "sessions" = "sessions";
   const [filters, setFilters] = useState<SessionFilterOptions>(DEFAULT_FILTERS);
   const [filterRevision, setFilterRevision] = useState(0);
@@ -63,10 +64,28 @@ export function DashboardView({ initialMetrics, initialClubs, initialSessionsRes
   };
   return (
     <div className="dashboard-shell">
-      <DashboardHeader activeTab={activeTab} isConnected={isConnected} />
+      <DashboardHeader activeTab={activeTab} userName={userName} />
       <main id="dashboard-content" className={`dashboard-workspace ${activeTab === "sessions" ? "with-journey" : ""}`}>
         <div className="dashboard-content">
-          <div className="page-heading-row"><div><h1>{activeTab === "sessions" ? "Explorador de sesiones" : "Resumen de actividad"}</h1><p>{activeTab === "sessions" ? "Explora la navegación, página por página." : "Una mirada al uso de la plataforma."}</p></div><Link className="text-button" href="/resumen">Ver resumen</Link></div>
+          <header className="section-hero mb-6">
+            <div className="section-hero-main">
+              <div className="section-hero-copy">
+                <p className="section-hero-eyebrow">
+                  <span className="section-hero-dot" aria-hidden="true" />
+                  Recorrido de usuarios
+                </p>
+                <h1>{activeTab === "sessions" ? "Explorador de sesiones" : "Resumen de actividad"}</h1>
+                <p className="section-hero-lead">
+                  {activeTab === "sessions"
+                    ? "Explora la navegación registrada, página por página y evento por evento."
+                    : "Una mirada al uso de la plataforma."}
+                </p>
+              </div>
+              <Link className="secondary-button" href="/resumen">
+                Ver resumen →
+              </Link>
+            </div>
+          </header>
           {!isConnected && <div className="connection-notice" role="status"><strong>Los datos no están disponibles</strong><p>Cuando se restablezca la conexión, recarga la página para consultar la actividad.</p></div>}
           <MetricsSummary metrics={initialMetrics} />
           {activeTab === "sessions" ? <>
