@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "db:check": "tsx scripts/check-db.ts",
+    "analytics:refresh": "tsx scripts/refresh-analytics.ts",
     "test:analytics": "tsx --test scripts/test-analytics.ts"
   },
   "dependencies": {

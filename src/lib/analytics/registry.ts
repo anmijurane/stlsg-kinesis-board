@@ -542,6 +542,7 @@ export const LABELS: Record<string, string> = {
 export const labelFor = (value: string) => LABELS[value] ?? value;
 
 export interface Metadata {
+  updatedAt?: string;
   overview?: {
     sessions: number;
     pages: number;
@@ -577,6 +578,7 @@ export interface ChartResult {
   trend?: Datum[];
   comments?: CommentRow[];
   commentTotal?: number;
+  notice?: string;
   updatedAt: string;
   sample: number;
   unit: string;

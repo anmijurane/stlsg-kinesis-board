@@ -26,7 +26,10 @@ const NivoChart = dynamic(() => import("./nivo-chart"), {
   loading: () => <p className="chart-loading">Cargando gráfica…</p>,
 });
 
-const format = (n: number) => n.toLocaleString("es-MX", { maximumFractionDigits: 2 });
+const format = (n: number | null | undefined) =>
+  n == null || !Number.isFinite(n)
+    ? "—"
+    : n.toLocaleString("es-MX", { maximumFractionDigits: 2 });
 
 // Bound browser requests as well as database work. Abort superseded requests.
 let activeRequests = 0;
@@ -537,6 +540,7 @@ function ChartCard({ chart, metadata, detail, query, onApply }: ChartCardProps) 
 
             {chart.id === "comentarios" && detail && (
               <>
+                {data.notice && <p className="chart-footnote">{data.notice}</p>}
                 <details>
                   <summary>Reglas de clasificación</summary>
                   <ul>
