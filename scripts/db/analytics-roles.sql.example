@@ -1,0 +1,50 @@
+-- Ejemplo de aprovisionamiento de roles con privilegios mínimos para la PoC.
+-- Ejecutar fuera de la aplicación con el rol propietario de la base DESPUÉS de init.sql y analytics-schema.sql.
+-- Sustituir CHANGE_ME_WORKER y CHANGE_ME_READER por contraseñas reales fuera del control de versiones.
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'analytics_worker') THEN
+    CREATE ROLE analytics_worker LOGIN PASSWORD 'CHANGE_ME_WORKER';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_reader') THEN
+    CREATE ROLE app_reader LOGIN PASSWORD 'CHANGE_ME_READER';
+  END IF;
+END
+$$;
+
+-- Permisos del proceso de refresco / cron (ANALYTICS_REFRESH_DATABASE_URL):
+-- Lectura de tablas fuente en public y escritura únicamente en analytics.
+GRANT USAGE ON SCHEMA public TO analytics_worker;
+GRANT SELECT ON
+  public.clubs,
+  public.exercises,
+  public.routine_levels,
+  public.sessions,
+  public.page_views,
+  public.events,
+  public.feedback,
+  public.routine_feedback
+TO analytics_worker;
+
+GRANT USAGE ON SCHEMA analytics TO analytics_worker;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA analytics TO analytics_worker;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA analytics TO analytics_worker;
+
+-- Permisos de la aplicación web (DATABASE_URL):
+-- Solo lectura en las tablas requeridas de public y analytics (sin acceso a credentials/roles ni escritura).
+GRANT USAGE ON SCHEMA public TO app_reader;
+GRANT SELECT ON
+  public.clubs,
+  public.exercises,
+  public.routine_levels,
+  public.sessions,
+  public.demographic_forms,
+  public.page_views,
+  public.events,
+  public.feedback,
+  public.routine_feedback
+TO app_reader;
+
+GRANT USAGE ON SCHEMA analytics TO app_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA analytics TO app_reader;
