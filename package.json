@@ -7,12 +7,14 @@
   },
   "scripts": {
     "dev": "next dev -p 5001",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "db:check": "tsx scripts/check-db.ts",
     "analytics:refresh": "tsx scripts/refresh-analytics.ts",
+    "analytics:backfill": "tsx scripts/refresh-analytics.ts --backfill",
+    "analytics:verify": "tsx --conditions=react-server scripts/verify-analytics-poc.ts",
     "test:analytics": "tsx --test scripts/test-analytics.ts"
   },
   "dependencies": {

@@ -1,5 +1,15 @@
 import { type ChartDefinition, type Filters, type Metadata, sourceFor } from "./registry";
 
+export function hotCommentStartDate(dates: string[] = []): string | undefined {
+  const end = dates.at(-1);
+  if (!end) {
+    return undefined;
+  }
+  const start = new Date(`${end}T12:00:00Z`);
+  start.setUTCDate(start.getUTCDate() - 29);
+  return start.toISOString().slice(0, 10);
+}
+
 export function defaultsFor(
   chart: ChartDefinition,
   metadata: Metadata,

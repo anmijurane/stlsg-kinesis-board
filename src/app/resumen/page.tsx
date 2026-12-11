@@ -12,7 +12,9 @@ export default async function Summary() {
 
   if (process.env.DATABASE_URL?.trim()) {
     try { metadata = await getAnalyticsMetadata(); }
-    catch { error = "No se pudo consultar la base de datos. Vuelve a cargar para reintentar."; }
+    catch {
+      error = "No se pudo consultar la base de datos. Vuelve a cargar para reintentar.";
+    }
   } else {
     error = "Configura la conexión de PostgreSQL para consultar el resumen."
   };
